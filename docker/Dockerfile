@@ -12,7 +12,7 @@ RUN cd /opt/driver-did-btcr2/ && mvn clean package -P war -N -DskipTests
 
 # build image
 
-FROM jetty:12.0.40-jre21-eclipse-temurin
+FROM jetty:12.0-jre21-eclipse-temurin
 LABEL org.opencontainers.image.authors="markus@danubetech.com"
 
 # variables
