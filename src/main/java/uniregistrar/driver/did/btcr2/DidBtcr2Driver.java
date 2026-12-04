@@ -16,8 +16,8 @@ import uniregistrar.driver.did.btcr2.crud.update.UpdateProcessUpdateSignPayload;
 import uniregistrar.driver.did.btcr2.crud.update.UpdateProcessUtxoAggregateSignPayloads;
 import uniregistrar.driver.did.btcr2.crud.update.UpdateProcessUtxoSingletonSignPayloads;
 import uniregistrar.driver.did.btcr2.ipfs.IPFSConnection;
-import uniregistrar.driver.did.btcr2.job.CreateJob;
-import uniregistrar.driver.did.btcr2.job.UpdateJob;
+import uniregistrar.driver.did.btcr2.operationstate.CreateOperationState;
+import uniregistrar.driver.did.btcr2.operationstate.UpdateOperationState;
 import uniregistrar.driver.did.btcr2.states.update.StateProcessUtxoAggregateSignPayloads;
 import uniregistrar.driver.did.btcr2.states.update.StateProcessUtxoSingletonSignPayloads;
 import uniregistrar.openapi.model.*;
@@ -56,7 +56,7 @@ public class DidBtcr2Driver implements Driver {
 
         // read input fields
 
-        Map<String, Object> jobId = (Map<String, Object>) createRequest.getJobId();
+        Map<String, Object> operationState = (Map<String, Object>) createRequest.getOperationState();
         Boolean clientSecretMode = createRequest.getOptions() == null ? null : createRequest.getOptions().getClientSecretMode();
 
         // check client-managed secret mode
@@ -65,16 +65,16 @@ public class DidBtcr2Driver implements Driver {
             throw new RegistrationException("This driver only supports clientSecretMode=true");
         }
 
-        // restore job
+        // restore operation
 
-        CreateJob createJob = jobId == null ? null : CreateJob.fromMap(jobId);
+        CreateOperationState createOperationState = operationState == null ? null : CreateOperationState.fromMap(operationState);
 
         // execute operation
 
-        if (createJob == null) {
-            return uniregistrar.driver.did.btcr2.states.create.StateInit.create(createJob, createRequest, this.getCreateInit(), this.getBitcoinConnector(), this.getIpfsConnection());
+        if (createOperationState == null) {
+            return uniregistrar.driver.did.btcr2.states.create.StateInit.create(createOperationState, createRequest, this.getCreateInit(), this.getBitcoinConnector(), this.getIpfsConnection());
         } else {
-            throw new RegistrationException("Invalid state for job " + createJob);
+            throw new RegistrationException("Invalid state for operation " + createOperationState);
         }
     }
 
@@ -83,7 +83,7 @@ public class DidBtcr2Driver implements Driver {
 
         // read input fields
 
-        Map<String, Object> jobId = updateRequest.getJobId() == null ? null : (updateRequest.getJobId().getMap() == null ? null : updateRequest.getJobId().getMap());
+        Map<String, Object> operationState = updateRequest.getOperationState() == null ? null : (updateRequest.getOperationState().getActualInstance() == null ? null : (Map<String, Object>) updateRequest.getOperationState().getActualInstance());
         Boolean clientSecretMode = updateRequest.getOptions() == null ? null : updateRequest.getOptions().getClientSecretMode();
 
         // check client-managed secret mode
@@ -92,22 +92,22 @@ public class DidBtcr2Driver implements Driver {
             throw new RegistrationException("This driver only supports clientSecretMode=true");
         }
 
-        // restore job
+        // restore operation
 
-        UpdateJob updateJob = jobId == null ? null : UpdateJob.fromMap(jobId);
+        UpdateOperationState updateOperationState = operationState == null ? null : UpdateOperationState.fromMap(operationState);
 
         // execute operation
 
-        if (updateJob == null || (updateJob.updateSignPayload() == null && updateJob.utxoSingletonSignPayloads() == null && updateJob.utxoAggregateSignPayloads() == null)) {
-            return uniregistrar.driver.did.btcr2.states.update.StateInit.update(updateJob, updateRequest, this.getUpdateInit(), this.getBitcoinConnector(), this.getIpfsConnection());
-        } else if (updateJob.updateSignPayload() != null && updateJob.utxoSingletonSignPayloads() == null && updateJob.utxoAggregateSignPayloads() == null) {
-            return uniregistrar.driver.did.btcr2.states.update.StateProcessUpdateSignPayload.update(updateJob, updateRequest, this.getUpdateProcessUpdateSignPayload(), this.getBitcoinConnector(), this.getIpfsConnection());
-        } else if (updateJob.utxoSingletonSignPayloads() != null) {
-            return StateProcessUtxoSingletonSignPayloads.update(updateJob, updateRequest, this.getUpdateProcessUtxoSingletonSignPayloads(), this.getBitcoinConnector(), this.getIpfsConnection());
-        } else if (updateJob.utxoAggregateSignPayloads() != null) {
-            return StateProcessUtxoAggregateSignPayloads.update(updateJob, updateRequest, this.getUpdateProcessUtxoAggregateSignPayloads(), this.getBitcoinConnector(), this.getIpfsConnection());
+        if (updateOperationState == null || (updateOperationState.updateSignPayload() == null && updateOperationState.utxoSingletonSignPayloads() == null && updateOperationState.utxoAggregateSignPayloads() == null)) {
+            return uniregistrar.driver.did.btcr2.states.update.StateInit.update(updateOperationState, updateRequest, this.getUpdateInit(), this.getBitcoinConnector(), this.getIpfsConnection());
+        } else if (updateOperationState.updateSignPayload() != null && updateOperationState.utxoSingletonSignPayloads() == null && updateOperationState.utxoAggregateSignPayloads() == null) {
+            return uniregistrar.driver.did.btcr2.states.update.StateProcessUpdateSignPayload.update(updateOperationState, updateRequest, this.getUpdateProcessUpdateSignPayload(), this.getBitcoinConnector(), this.getIpfsConnection());
+        } else if (updateOperationState.utxoSingletonSignPayloads() != null) {
+            return StateProcessUtxoSingletonSignPayloads.update(updateOperationState, updateRequest, this.getUpdateProcessUtxoSingletonSignPayloads(), this.getBitcoinConnector(), this.getIpfsConnection());
+        } else if (updateOperationState.utxoAggregateSignPayloads() != null) {
+            return StateProcessUtxoAggregateSignPayloads.update(updateOperationState, updateRequest, this.getUpdateProcessUtxoAggregateSignPayloads(), this.getBitcoinConnector(), this.getIpfsConnection());
         } else {
-            throw new RegistrationException("Invalid state for job " + updateJob);
+            throw new RegistrationException("Invalid state for operation " + updateOperationState);
         }
     }
 

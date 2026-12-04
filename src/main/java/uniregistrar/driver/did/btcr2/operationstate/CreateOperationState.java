@@ -1,17 +1,17 @@
-package uniregistrar.driver.did.btcr2.job;
+package uniregistrar.driver.did.btcr2.operationstate;
 
 
 import com.fasterxml.jackson.databind.json.JsonMapper;
 
 import java.util.Map;
 
-public class CreateJob {
+public class CreateOperationState {
 
     private static final JsonMapper jsonMapper = JsonMapper.builder()
             .build();
 
-    public static CreateJob fromMap(Map<String, Object> map) {
-        return jsonMapper.convertValue(map, CreateJob.class);
+    public static CreateOperationState fromMap(Map<String, Object> map) {
+        return jsonMapper.convertValue(map, CreateOperationState.class);
     }
 
     public Map<String, Object> toMap() {

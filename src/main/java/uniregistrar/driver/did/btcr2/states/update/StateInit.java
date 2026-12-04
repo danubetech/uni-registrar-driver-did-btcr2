@@ -16,7 +16,7 @@ import uniregistrar.RegistrationException;
 import uniregistrar.driver.did.btcr2.crud.update.UpdateInit;
 import uniregistrar.driver.did.btcr2.crud.update.UpdateInitResult;
 import uniregistrar.driver.did.btcr2.ipfs.IPFSConnection;
-import uniregistrar.driver.did.btcr2.job.UpdateJob;
+import uniregistrar.driver.did.btcr2.operationstate.UpdateOperationState;
 import uniregistrar.driver.did.btcr2.syntax.DidBtcr2IdentifierDecoding;
 import uniregistrar.openapi.model.*;
 
@@ -31,7 +31,7 @@ public class StateInit {
             .defaultPropertyInclusion(JsonInclude.Value.ALL_NON_NULL)
             .build();
 
-    public static UpdateState update(UpdateJob updateJob, UpdateRequest updateRequest, UpdateInit updateInit, BitcoinConnector bitcoinConnector, IPFSConnection ipfsConnection) throws RegistrationException {
+    public static UpdateState update(UpdateOperationState updateOperationState, UpdateRequest updateRequest, UpdateInit updateInit, BitcoinConnector bitcoinConnector, IPFSConnection ipfsConnection) throws RegistrationException {
 
         // prepare didRegistrationMetadata and didDocumentMetadata
 

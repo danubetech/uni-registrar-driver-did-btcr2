@@ -25,7 +25,7 @@ import uniregistrar.driver.did.btcr2.algorithms.JSONDocumentHashing;
 import uniregistrar.driver.did.btcr2.crud.create.CreateInit;
 import uniregistrar.driver.did.btcr2.crud.create.CreateInitResult;
 import uniregistrar.driver.did.btcr2.ipfs.IPFSConnection;
-import uniregistrar.driver.did.btcr2.job.CreateJob;
+import uniregistrar.driver.did.btcr2.operationstate.CreateOperationState;
 import uniregistrar.driver.did.btcr2.ledger.DidDocUnAssembler;
 import uniregistrar.openapi.model.CreateRequest;
 import uniregistrar.openapi.model.CreateState;
@@ -46,7 +46,7 @@ public class StateInit {
             .defaultPropertyInclusion(JsonInclude.Value.ALL_NON_NULL)
             .build();
 
-    public static CreateState create(CreateJob createJob, CreateRequest createRequest, CreateInit createInit, BitcoinConnector bitcoinConnector, IPFSConnection ipfsConnection) throws RegistrationException {
+    public static CreateState create(CreateOperationState createOperationState, CreateRequest createRequest, CreateInit createInit, BitcoinConnector bitcoinConnector, IPFSConnection ipfsConnection) throws RegistrationException {
 
         // prepare didRegistrationMetadata and didDocumentMetadata
 

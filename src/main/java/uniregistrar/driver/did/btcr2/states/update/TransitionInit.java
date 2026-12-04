@@ -4,7 +4,7 @@ import com.danubetech.btc.connection.BitcoinConnection;
 import com.danubetech.keyformats.jose.JWSAlgorithm;
 import uniregistrar.driver.did.btcr2.data.jsonld.BTCR2Update;
 import uniregistrar.driver.did.btcr2.ipfs.IPFSConnection;
-import uniregistrar.driver.did.btcr2.job.UpdateJob;
+import uniregistrar.driver.did.btcr2.operationstate.UpdateOperationState;
 import uniregistrar.openapi.model.*;
 
 import java.net.URI;
@@ -17,7 +17,7 @@ public class TransitionInit {
 
     public static UpdateState transitionToInitGetVerificationMethod(BitcoinConnection bitcoinConnection, IPFSConnection ipfsConnection, Map<String, Object> didRegistrationMetadata, Map<String, Object> didDocumentMetadata) {
 
-        Map<String, Object> jobId = Collections.emptyMap();
+        Map<String, Object> operationState = Collections.emptyMap();
 
         // REGISTRATION STATE: verification method template
 
@@ -40,7 +40,7 @@ public class TransitionInit {
         // REGISTRATION STATE: update()
 
         UpdateState updateState = new UpdateState();
-        updateState.setJobId(new RegistrarStateJobId(jobId));
+        updateState.setOperationState(new RegistrarStateOperationState(operationState));
         updateState.setDidState(didStateAction);
         updateState.setDidRegistrationMetadata(didRegistrationMetadata);
         updateState.setDidDocumentMetadata(didDocumentMetadata);
@@ -52,9 +52,9 @@ public class TransitionInit {
 
     public static UpdateState transitionToUpdateSignPayload(BitcoinConnection bitcoinConnection, IPFSConnection ipfsConnection, URI verificationMethodId, BTCR2Update update, byte[] updateSignPayload, Map<String, Object> didRegistrationMetadata, Map<String, Object> didDocumentMetadata) {
 
-        // REGISTRATION STATE: jobId
+        // REGISTRATION STATE: operationState
 
-        UpdateJob updateJob = new UpdateJob(
+        UpdateOperationState updateOperationState = new UpdateOperationState(
                 update.toJson(),
                 Base64.getEncoder().encodeToString(updateSignPayload),
                 null,
@@ -62,7 +62,7 @@ public class TransitionInit {
                 null,
                 null);
 
-        Map<String, Object> jobId = updateJob.toMap();
+        Map<String, Object> operationState = updateOperationState.toMap();
 
         // REGISTRATION STATE: signing request
 
@@ -87,7 +87,7 @@ public class TransitionInit {
         // REGISTRATION STATE: update()
 
         UpdateState updateState = new UpdateState();
-        updateState.setJobId(new RegistrarStateJobId(jobId));
+        updateState.setOperationState(new RegistrarStateOperationState(operationState));
         updateState.setDidState(didStateAction);
         updateState.setDidRegistrationMetadata(didRegistrationMetadata);
         updateState.setDidDocumentMetadata(didDocumentMetadata);

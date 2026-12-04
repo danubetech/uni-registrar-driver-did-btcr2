@@ -8,9 +8,10 @@ import uniregistrar.driver.did.btcr2.data.CASAnnouncement;
 import uniregistrar.driver.did.btcr2.data.SMTProof;
 import uniregistrar.driver.did.btcr2.data.jsonld.BTCR2Update;
 import uniregistrar.driver.did.btcr2.ipfs.IPFSConnection;
-import uniregistrar.driver.did.btcr2.job.UpdateJob;
+import uniregistrar.driver.did.btcr2.operationstate.UpdateOperationState;
 import uniregistrar.openapi.model.DidStateFinished;
 import uniregistrar.openapi.model.DidStateWait;
+import uniregistrar.openapi.model.RegistrarStateOperationState;
 import uniregistrar.openapi.model.UpdateState;
 
 import java.util.Base64;
@@ -21,9 +22,9 @@ public class TransitionProcessUtxoAggregateSignPayloads {
 
     public static UpdateState transitionToUtxoAggregateSignPayloadsCompleteAggregationSignatures(BitcoinConnection bitcoinConnection, IPFSConnection ipfsConnection, BTCR2Update update, Transaction unsignedBeaconSignal, AggregationCohort aggregationCohort, List<byte[]> utxoAggregateSignPayloads, Map<String, Object> didRegistrationMetadata, Map<String, Object> didDocumentMetadata) {
 
-        // REGISTRATION STATE: jobId
+        // REGISTRATION STATE: operationState
 
-        UpdateJob updateJob = new UpdateJob(
+        UpdateOperationState updateOperationState = new UpdateOperationState(
                 update.toJson(),
                 null,
                 Base64.getEncoder().encodeToString(unsignedBeaconSignal.serialize()),
@@ -31,7 +32,7 @@ public class TransitionProcessUtxoAggregateSignPayloads {
                 utxoAggregateSignPayloads.stream().map(x -> Base64.getEncoder().encodeToString(x)).toList(),
                 aggregationCohort.getId());
 
-        Map<String, Object> jobId = updateJob.toMap();
+        Map<String, Object> operationState = updateOperationState.toMap();
 
         // REGISTRATION STATE: didState.state="wait"
 
@@ -49,6 +50,7 @@ public class TransitionProcessUtxoAggregateSignPayloads {
         // REGISTRATION STATE: update()
 
         UpdateState updateState = new UpdateState();
+        updateState.setOperationState(new RegistrarStateOperationState(operationState));
         updateState.setDidState(didStateWait);
         updateState.setDidRegistrationMetadata(didRegistrationMetadata);
         updateState.setDidDocumentMetadata(didDocumentMetadata);

@@ -79,8 +79,6 @@ public class TransitionInit {
 
     public static CreateState transitionToFinished(BitcoinConnection bitcoinConnection, IPFSConnection ipfsConnection, List<AggregationCohort> aggregationCohorts, byte[] initialKey, DIDDocument genesisDocument, DID did, MerkleNode merkleNodeGenesisDocument, Map<String, Object> didRegistrationMetadata, Map<String, Object> didDocumentMetadata) {
 
-        // REGISTRATION STATE: jobId
-
         // REGISTRATION STATE: verification method templates
 
         VerificationMethodTemplate initialVerificationMethodTemplate = new VerificationMethodTemplate()

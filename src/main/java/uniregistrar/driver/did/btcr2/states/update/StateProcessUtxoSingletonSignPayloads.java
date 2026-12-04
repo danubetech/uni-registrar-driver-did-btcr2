@@ -22,7 +22,7 @@ import uniregistrar.driver.did.btcr2.crud.update.UpdateProcessUtxoSingletonSignP
 import uniregistrar.driver.did.btcr2.crud.update.UpdateProcessUtxoSingletonSignPayloadsResult;
 import uniregistrar.driver.did.btcr2.data.jsonld.BTCR2Update;
 import uniregistrar.driver.did.btcr2.ipfs.IPFSConnection;
-import uniregistrar.driver.did.btcr2.job.UpdateJob;
+import uniregistrar.driver.did.btcr2.operationstate.UpdateOperationState;
 import uniregistrar.driver.did.btcr2.syntax.DidBtcr2IdentifierDecoding;
 import uniregistrar.driver.did.btcr2.util.MultiCodecUtil;
 import uniregistrar.openapi.model.*;
@@ -39,7 +39,7 @@ public class StateProcessUtxoSingletonSignPayloads {
 
     private static final Logger log = LoggerFactory.getLogger(StateProcessUtxoSingletonSignPayloads.class);
 
-    public static UpdateState update(UpdateJob updateJob, UpdateRequest updateRequest, UpdateProcessUtxoSingletonSignPayloads updateProcessUtxoSingletonSignPayloads, BitcoinConnector bitcoinConnector, IPFSConnection ipfsConnection) throws RegistrationException {
+    public static UpdateState update(UpdateOperationState updateOperationState, UpdateRequest updateRequest, UpdateProcessUtxoSingletonSignPayloads updateProcessUtxoSingletonSignPayloads, BitcoinConnector bitcoinConnector, IPFSConnection ipfsConnection) throws RegistrationException {
 
         // prepare didRegistrationMetadata and didDocumentMetadata
 
@@ -62,13 +62,13 @@ public class StateProcessUtxoSingletonSignPayloads {
         BitcoinConnection bitcoinConnection = bitcoinConnector.getBitcoinConnection(identifierComponents.network());
         if (bitcoinConnection == null) throw new RegistrationException(RegistrationException.ERROR_INVALID_DID, "Unknown network: " + identifierComponents.network());
 
-        // read job
+        // read operation
 
-        BTCR2Update update = updateJob.update() == null ? null : BTCR2Update.fromJson(updateJob.update());
-        if (update == null) throw new RegistrationException(RegistrationException.ERROR_INVALID_OPTIONS, "Missing 'update' in jobId");
+        BTCR2Update update = updateOperationState.update() == null ? null : BTCR2Update.fromJson(updateOperationState.update());
+        if (update == null) throw new RegistrationException(RegistrationException.ERROR_INVALID_OPTIONS, "Missing 'update' in operationState");
 
-        Transaction unsignedBeaconSignal = updateJob.unsignedBeaconSignal() == null ? null : Transaction.read(ByteBuffer.wrap(Base64.getDecoder().decode(updateJob.unsignedBeaconSignal())));
-        if (unsignedBeaconSignal == null) throw new RegistrationException(RegistrationException.ERROR_INVALID_OPTIONS, "Missing 'unsignedBeaconSignal' in jobId");
+        Transaction unsignedBeaconSignal = updateOperationState.unsignedBeaconSignal() == null ? null : Transaction.read(ByteBuffer.wrap(Base64.getDecoder().decode(updateOperationState.unsignedBeaconSignal())));
+        if (unsignedBeaconSignal == null) throw new RegistrationException(RegistrationException.ERROR_INVALID_OPTIONS, "Missing 'unsignedBeaconSignal' in operationState");
 
         // read options
 
@@ -89,8 +89,8 @@ public class StateProcessUtxoSingletonSignPayloads {
         try {
             if (updateVerificationMethodPublicData.getPublicKeyJwk() != null) {
                 updateECKey = JWK_to_PublicKey.JWK_to_secp256k1PublicKey(JWK.fromMap(updateVerificationMethodPublicData.getPublicKeyJwk()));
-            } else if (updateVerificationMethodPublicData.getPublicKeyMultibase() != null) {
-                updateECKey = PublicKeyBytes.bytes_to_secp256k1PublicKey(MultiCodecUtil.removeMulticodec(Multibase.decode(updateVerificationMethodPublicData.getPublicKeyMultibase()), MultiCodecUtil.MULTICODEC_SECP256K1_PUB));
+            } else if (updateVerificationMethodPublicData.getAdditionalProperty("publicKeyMultibase") != null) {
+                updateECKey = PublicKeyBytes.bytes_to_secp256k1PublicKey(MultiCodecUtil.removeMulticodec(Multibase.decode((String) updateVerificationMethodPublicData.getAdditionalProperty("publicKeyMultibase")), MultiCodecUtil.MULTICODEC_SECP256K1_PUB));
             }
         } catch (Exception ex) {
             throw new RegistrationException(RegistrationException.ERROR_INVALID_OPTIONS, "Cannot construct update public key from verification method public data: "+ ex.getMessage(), ex);

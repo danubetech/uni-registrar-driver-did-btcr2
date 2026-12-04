@@ -15,7 +15,7 @@ import uniregistrar.driver.did.btcr2.crud.update.UpdateProcessUpdateSignPayload;
 import uniregistrar.driver.did.btcr2.crud.update.UpdateProcessUpdateSignPayloadResult;
 import uniregistrar.driver.did.btcr2.data.jsonld.BTCR2Update;
 import uniregistrar.driver.did.btcr2.ipfs.IPFSConnection;
-import uniregistrar.driver.did.btcr2.job.UpdateJob;
+import uniregistrar.driver.did.btcr2.operationstate.UpdateOperationState;
 import uniregistrar.driver.did.btcr2.syntax.DidBtcr2IdentifierDecoding;
 import uniregistrar.openapi.model.RequestSecret;
 import uniregistrar.openapi.model.SigningResponse;
@@ -31,7 +31,7 @@ public class StateProcessUpdateSignPayload {
 
     private static final Logger log = LoggerFactory.getLogger(StateProcessUpdateSignPayload.class);
 
-    public static UpdateState update(UpdateJob updateJob, UpdateRequest updateRequest, UpdateProcessUpdateSignPayload updateProcessUpdateSignPayload, BitcoinConnector bitcoinConnector, IPFSConnection ipfsConnection) throws RegistrationException {
+    public static UpdateState update(UpdateOperationState updateOperationState, UpdateRequest updateRequest, UpdateProcessUpdateSignPayload updateProcessUpdateSignPayload, BitcoinConnector bitcoinConnector, IPFSConnection ipfsConnection) throws RegistrationException {
 
         // prepare didRegistrationMetadata and didDocumentMetadata
 
@@ -54,13 +54,13 @@ public class StateProcessUpdateSignPayload {
         BitcoinConnection bitcoinConnection = bitcoinConnector.getBitcoinConnection(identifierComponents.network());
         if (bitcoinConnection == null) throw new RegistrationException(RegistrationException.ERROR_INVALID_DID, "Unknown network: " + identifierComponents.network());
 
-        // read job
+        // read operation
 
-        BTCR2Update update = updateJob.update() == null ? null : BTCR2Update.fromJson(updateJob.update());
-        if (update == null) throw new RegistrationException(RegistrationException.ERROR_INVALID_OPTIONS, "Missing 'update' in jobId");
+        BTCR2Update update = updateOperationState.update() == null ? null : BTCR2Update.fromJson(updateOperationState.update());
+        if (update == null) throw new RegistrationException(RegistrationException.ERROR_INVALID_OPTIONS, "Missing 'update' in operationState");
 
-        byte[] updateSignPayload = updateJob.updateSignPayload() == null ? null : Base64.getDecoder().decode(updateJob.updateSignPayload());
-        if (updateSignPayload == null) throw new RegistrationException(RegistrationException.ERROR_INVALID_OPTIONS, "Missing 'updateSignPayload' in jobId");
+        byte[] updateSignPayload = updateOperationState.updateSignPayload() == null ? null : Base64.getDecoder().decode(updateOperationState.updateSignPayload());
+        if (updateSignPayload == null) throw new RegistrationException(RegistrationException.ERROR_INVALID_OPTIONS, "Missing 'updateSignPayload' in operationState");
 
         // read options
 

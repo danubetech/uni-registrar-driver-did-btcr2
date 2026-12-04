@@ -9,7 +9,7 @@ import uniregistrar.RegistrationException;
 import uniregistrar.driver.did.btcr2.aggregation.AggregationCohort;
 import uniregistrar.driver.did.btcr2.data.jsonld.BTCR2Update;
 import uniregistrar.driver.did.btcr2.ipfs.IPFSConnection;
-import uniregistrar.driver.did.btcr2.job.UpdateJob;
+import uniregistrar.driver.did.btcr2.operationstate.UpdateOperationState;
 import uniregistrar.openapi.model.*;
 
 import java.util.Base64;
@@ -21,9 +21,9 @@ public class TransitionProcessUpdateSignPayload {
 
     public static UpdateState transitionToUpdateSignPayloadFundAddress(BitcoinConnection bitcoinConnection, IPFSConnection ipfsConnection, BTCR2Update update, byte[] updateSignPayload, Address address, Coin minimumValue, Map<String, Object> didRegistrationMetadata, Map<String, Object> didDocumentMetadata) {
 
-        // REGISTRATION STATE: jobId
+        // REGISTRATION STATE: operationState
 
-        UpdateJob updateJob = new UpdateJob(
+        UpdateOperationState updateOperationState = new UpdateOperationState(
                 update.toJson(),
                 Base64.getEncoder().encodeToString(updateSignPayload),
                 null,
@@ -31,7 +31,7 @@ public class TransitionProcessUpdateSignPayload {
                 null,
                 null);
 
-        Map<String, Object> jobId = updateJob.toMap();
+        Map<String, Object> operationState = updateOperationState.toMap();
 
         // REGISTRATION STATE: didState.state="action"
 
@@ -49,7 +49,7 @@ public class TransitionProcessUpdateSignPayload {
         // REGISTRATION STATE: update()
 
         UpdateState updateState = new UpdateState();
-        updateState.setJobId(new RegistrarStateJobId(jobId));
+        updateState.setOperationState(new RegistrarStateOperationState(operationState));
         updateState.setDidState(didStateAction);
         updateState.setDidRegistrationMetadata(didRegistrationMetadata);
         updateState.setDidDocumentMetadata(didDocumentMetadata);
@@ -61,9 +61,9 @@ public class TransitionProcessUpdateSignPayload {
 
     public static UpdateState transitionToUpdateSignPayloadCompleteAggregationUpdates(BitcoinConnection bitcoinConnection, IPFSConnection ipfsConnection, BTCR2Update update, byte[] updateSignPayload, AggregationCohort aggregationCohort, Map<String, Object> didRegistrationMetadata, Map<String, Object> didDocumentMetadata) {
 
-        // REGISTRATION STATE: jobId
+        // REGISTRATION STATE: operationState
 
-        UpdateJob updateJob = new UpdateJob(
+        UpdateOperationState updateOperationState = new UpdateOperationState(
                 update.toJson(),
                 Base64.getEncoder().encodeToString(updateSignPayload),
                 null,
@@ -71,7 +71,7 @@ public class TransitionProcessUpdateSignPayload {
                 null,
                 null);
 
-        Map<String, Object> jobId = updateJob.toMap();
+        Map<String, Object> operationState = updateOperationState.toMap();
 
         // REGISTRATION STATE: didState.state="wait"
 
@@ -89,6 +89,7 @@ public class TransitionProcessUpdateSignPayload {
         // REGISTRATION STATE: update()
 
         UpdateState updateState = new UpdateState();
+        updateState.setOperationState(new RegistrarStateOperationState(operationState));
         updateState.setDidState(didStateWait);
         updateState.setDidRegistrationMetadata(didRegistrationMetadata);
         updateState.setDidDocumentMetadata(didDocumentMetadata);
@@ -126,9 +127,9 @@ public class TransitionProcessUpdateSignPayload {
 
     public static UpdateState transitionToUtxoSingletonSignPayloads(BitcoinConnection bitcoinConnection, IPFSConnection ipfsConnection, BTCR2Update update, Transaction unsignedBeaconSignal, List<byte[]> utxoSingletonSignPayloads, Map<String, Object> didRegistrationMetadata, Map<String, Object> didDocumentMetadata) {
 
-        // REGISTRATION STATE: jobId
+        // REGISTRATION STATE: operationState
 
-        UpdateJob updateJob = new UpdateJob(
+        UpdateOperationState updateOperationState = new UpdateOperationState(
                 update.toJson(),
                 null,
                 Base64.getEncoder().encodeToString(unsignedBeaconSignal.serialize()),
@@ -136,7 +137,7 @@ public class TransitionProcessUpdateSignPayload {
                 null,
                 null);
 
-        Map<String, Object> jobId = updateJob.toMap();
+        Map<String, Object> operationState = updateOperationState.toMap();
 
         // REGISTRATION STATE: signing request
 
@@ -165,7 +166,7 @@ public class TransitionProcessUpdateSignPayload {
         // REGISTRATION STATE: update()
 
         UpdateState updateState = new UpdateState();
-        updateState.setJobId(new RegistrarStateJobId(jobId));
+        updateState.setOperationState(new RegistrarStateOperationState(operationState));
         updateState.setDidState(didStateAction);
         updateState.setDidRegistrationMetadata(didRegistrationMetadata);
         updateState.setDidDocumentMetadata(didDocumentMetadata);
@@ -177,9 +178,9 @@ public class TransitionProcessUpdateSignPayload {
 
     public static UpdateState transitionToUtxoAggregateSignPayloads(BitcoinConnection bitcoinConnection, IPFSConnection ipfsConnection, BTCR2Update update, Transaction unsignedBeaconSignal, List<byte[]> utxoAggregateSignPayloads, AggregationCohort aggregationCohort, Map<String, Object> didRegistrationMetadata, Map<String, Object> didDocumentMetadata) throws RegistrationException {
 
-        // REGISTRATION STATE: jobId
+        // REGISTRATION STATE: operationState
 
-        UpdateJob updateJob = new UpdateJob(
+        UpdateOperationState updateOperationState = new UpdateOperationState(
                 update.toJson(),
                 null,
                 Base64.getEncoder().encodeToString(unsignedBeaconSignal.serialize()),
@@ -187,7 +188,7 @@ public class TransitionProcessUpdateSignPayload {
                 utxoAggregateSignPayloads.stream().map(x -> Base64.getEncoder().encodeToString(x)).toList(),
                 aggregationCohort.getId());
 
-        Map<String, Object> jobId = updateJob.toMap();
+        Map<String, Object> operationState = updateOperationState.toMap();
 
         // REGISTRATION STATE: signing request
 
@@ -217,7 +218,7 @@ public class TransitionProcessUpdateSignPayload {
         // REGISTRATION STATE: update()
 
         UpdateState updateState = new UpdateState();
-        updateState.setJobId(new RegistrarStateJobId(jobId));
+        updateState.setOperationState(new RegistrarStateOperationState(operationState));
         updateState.setDidState(didStateAction);
         updateState.setDidRegistrationMetadata(didRegistrationMetadata);
         updateState.setDidDocumentMetadata(didDocumentMetadata);
