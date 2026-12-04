@@ -25,8 +25,8 @@ import uniregistrar.driver.did.btcr2.algorithms.JSONDocumentHashing;
 import uniregistrar.driver.did.btcr2.crud.create.CreateInit;
 import uniregistrar.driver.did.btcr2.crud.create.CreateInitResult;
 import uniregistrar.driver.did.btcr2.ipfs.IPFSConnection;
-import uniregistrar.driver.did.btcr2.operationstate.CreateOperationState;
 import uniregistrar.driver.did.btcr2.ledger.DidDocUnAssembler;
+import uniregistrar.driver.did.btcr2.operationstate.CreateOperationState;
 import uniregistrar.openapi.model.CreateRequest;
 import uniregistrar.openapi.model.CreateState;
 
