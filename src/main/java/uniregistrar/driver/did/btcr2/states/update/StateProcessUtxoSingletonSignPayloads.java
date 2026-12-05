@@ -89,8 +89,8 @@ public class StateProcessUtxoSingletonSignPayloads {
         try {
             if (updateVerificationMethodPublicData.getPublicKeyJwk() != null) {
                 updateECKey = JWK_to_PublicKey.JWK_to_secp256k1PublicKey(JWK.fromMap(updateVerificationMethodPublicData.getPublicKeyJwk()));
-            } else if (updateVerificationMethodPublicData.getAdditionalProperty("publicKeyMultibase") != null) {
-                updateECKey = PublicKeyBytes.bytes_to_secp256k1PublicKey(MultiCodecUtil.removeMulticodec(Multibase.decode((String) updateVerificationMethodPublicData.getAdditionalProperty("publicKeyMultibase")), MultiCodecUtil.MULTICODEC_SECP256K1_PUB));
+            } else if (updateVerificationMethodPublicData.getPublicKeyMultibase() != null) {
+                updateECKey = PublicKeyBytes.bytes_to_secp256k1PublicKey(MultiCodecUtil.removeMulticodec(Multibase.decode((String) updateVerificationMethodPublicData.getPublicKeyMultibase()), MultiCodecUtil.MULTICODEC_SECP256K1_PUB));
             }
         } catch (Exception ex) {
             throw new RegistrationException(RegistrationException.ERROR_INVALID_OPTIONS, "Cannot construct update public key from verification method public data: "+ ex.getMessage(), ex);
