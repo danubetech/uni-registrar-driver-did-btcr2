@@ -83,7 +83,7 @@ public class DidBtcr2Driver implements Driver {
 
         // read input fields
 
-        Map<String, Object> operationState = updateRequest.getOperationState() == null ? null : (updateRequest.getOperationState().getObject() == null ? null : (Map<String, Object>) updateRequest.getOperationState().getObject());
+        Map<String, Object> operationState = updateRequest.getOperationState() == null ? null : (updateRequest.getOperationState().getMap() == null ? null : updateRequest.getOperationState().getMap());
         Boolean clientSecretMode = updateRequest.getOptions() == null ? null : updateRequest.getOptions().getClientSecretMode();
 
         // check client-managed secret mode
